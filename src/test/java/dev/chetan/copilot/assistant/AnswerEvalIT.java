@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,7 @@ class AnswerEvalIT extends IntegrationTest {
 
     private static final int RUNS = 3; // answers differ from run to run; one lucky answer proves little
     private static final double PASS_MARK = 0.9;
+    private static final Path ANSWERS = Path.of("target/answers.md");
 
     private static final String BROKE = "3f1c2d4e-0000-4000-8000-000000000001";
     private static final String TIMED_OUT = "3f1c2d4e-0000-4000-8000-000000000002";
@@ -82,6 +84,7 @@ class AnswerEvalIT extends IntegrationTest {
 
     @Test
     void answersAreRight() throws Exception {
+        Files.deleteIfExists(ANSWERS);
         Instant now = Instant.now();
         logs.store(List.of(
                 new LogLine("fraud-engine", now.minusSeconds(130), "WARN", "o.a.kafka.clients.NetworkClient",
@@ -98,10 +101,16 @@ class AnswerEvalIT extends IntegrationTest {
             List<String> problems = new ArrayList<>();
             for (int run = 0; run < RUNS; run++) {
                 preparePayments(now);
-                Answer answer = assistant.answer(c.question(), "eval-token");
-                input += answer.inputTokens();
-                output += answer.outputTokens();
-                List<String> wrong = grade(c, answer);
+                List<String> wrong;
+                try {
+                    Answer answer = assistant.answer(c.question(), "eval-token");
+                    input += answer.inputTokens();
+                    output += answer.outputTokens();
+                    wrong = grade(c, answer);
+                    save(c, answer, wrong);
+                } catch (Assistant.UnavailableException e) {
+                    wrong = List.of("no answer: " + e.getMessage() + " " + e.getCause());
+                }
                 problems.addAll(wrong);
                 ok += wrong.isEmpty() ? 1 : 0;
             }
@@ -114,6 +123,22 @@ class AnswerEvalIT extends IntegrationTest {
         Files.writeString(Path.of("target/answer-report.md"), report);
         System.out.println(report);
         assertThat(rate).as(report.toString()).isGreaterThanOrEqualTo(PASS_MARK);
+    }
+
+    /** Answers cost money, so each one is kept as soon as it arrives: a failure can be studied without asking again. */
+    private static void save(Case c, Answer a, List<String> wrong) throws Exception {
+        Files.writeString(ANSWERS, """
+                ## %s: %s
+                %s
+                Next steps: %s
+                Sources: %s
+                Tools: %s
+                %s, %.1f s, %d + %d tokens
+
+                """.formatted(c.name(), wrong.isEmpty() ? "passed" : wrong, a.content().answer(),
+                a.content().nextSteps(), a.content().sources().stream().map(Evidence.Source::id).toList(),
+                a.toolCalls(), a.outcome(), a.took().toMillis() / 1000.0, a.inputTokens(), a.outputTokens()),
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     private static List<String> grade(Case c, Answer a) {

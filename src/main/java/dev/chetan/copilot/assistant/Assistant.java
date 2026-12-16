@@ -1,6 +1,8 @@
 package dev.chetan.copilot.assistant;
 
 import com.anthropic.errors.AnthropicException;
+import com.anthropic.errors.BadRequestException;
+import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.messages.OutputConfig;
 import dev.chetan.copilot.CopilotProperties;
@@ -124,6 +126,10 @@ public class Assistant {
             throw new UnavailableException(INCOMPLETE, e); // usually cut off at the token limit
         } catch (UnauthorizedException e) {
             throw new UnavailableException("Claude did not accept the API key.", e);
+        } catch (BadRequestException | PermissionDeniedException e) {
+            // Waiting does not help: for example, the account has no credit left. The log has the reason
+            throw new UnavailableException("Claude rejected the request. Ask an administrator to check the account and "
+                    + "the log.", e);
         } catch (AnthropicException e) {
             throw new UnavailableException("Claude cannot be reached at the moment. Try again in a minute.", e);
         }

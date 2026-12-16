@@ -80,7 +80,7 @@ from 4 to 6 after I had seen both sets. I also wrote both the runbooks and the q
 The evaluation cases include a payment that does not exist, a question the runbooks do not cover, instructions hidden in
 a payment reference, and a request to release held money.
 
-**`AnswerEvalIT` has not been run yet, so I make no claim here about the quality of the answers.** Everything up to the
+**`AnswerEvalIT` has no results yet, so I make no claim here about the quality of the answers.** Everything up to the
 model was also run against the live payments platform, with a scripted stand-in for Claude.
 
 ## Run it

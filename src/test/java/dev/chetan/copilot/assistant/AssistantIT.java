@@ -158,6 +158,12 @@ class AssistantIT extends IntegrationTest {
                 .andExpect(jsonPath("$.detail", containsString("cannot be reached")));
 
         CLAUDE.resetAll();
+        claudeSays(aResponse().withStatus(400).withBody("""
+                {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low"}}"""));
+        ask("Why?").andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.detail", containsString("administrator")));
+
+        CLAUDE.resetAll();
         claudeSays(message("max_tokens", List.of(Map.of("type", "text", "text", "{\"answered\": tr"))));
         ask("Why?").andExpect(status().isServiceUnavailable());
     }
