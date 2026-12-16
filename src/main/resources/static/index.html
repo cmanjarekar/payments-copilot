@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payments Copilot</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+    <h1>Payments Copilot</h1>
+    <span id="user"></span>
+</header>
+<main>
+    <p class="intro">Ask why a payment failed, what a code means, or what to do next. The copilot can look things up but
+        cannot change anything.</p>
+    <p id="setup" class="notice" hidden>No Claude API key is configured, so questions cannot be answered yet. Set
+        ANTHROPIC_API_KEY and restart.</p>
+
+    <form id="form">
+        <label for="question">Your question</label>
+        <textarea id="question" rows="3" maxlength="1000" required
+                  placeholder="Why did payment 3f1c… fail?"></textarea>
+        <div class="row">
+            <button type="submit" id="ask">Ask</button>
+            <span id="status" role="status"></span>
+        </div>
+    </form>
+
+    <section id="examples" aria-label="Example questions">
+        <button type="button">Did any payments fail today, and why?</button>
+        <button type="button">A payment needs investigation. Can I refund the customer?</button>
+        <button type="button">Did the last reconciliation find any breaks?</button>
+    </section>
+
+    <section id="answers" aria-live="polite"></section>
+</main>
+
+<template id="answer-template">
+    <article>
+        <h2 class="asked"></h2>
+        <p class="label"></p>
+        <p class="answer"></p>
+        <ul class="warnings"></ul>
+        <div class="steps"><h3>Next steps</h3><ol></ol></div>
+        <div class="sources"><h3>Sources</h3></div>
+        <details class="lookups"><summary></summary><ul></ul></details>
+        <footer>
+            <span class="cost"></span>
+            <span class="rating">Was this helpful?
+                <button type="button" data-helpful="true">Yes</button>
+                <button type="button" data-helpful="false">No</button>
+            </span>
+        </footer>
+    </article>
+</template>
+</body>
+</html>

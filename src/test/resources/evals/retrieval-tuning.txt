@@ -1,0 +1,38 @@
+# question | section or sections that answer it
+# Written the way staff would ask, mostly without the words that the runbook uses.
+
+What does AM04 mean? | reason-codes#am04-not-enough-money
+TM01 | reason-codes#tm01-fraud-check-timed-out
+Customer got AC01, what do I tell them? | reason-codes#ac01-wrong-account
+what is FRAD | reason-codes#frad-declined-by-fraud-checks, fraud-declines#how-the-score-is-made-up
+The customer says there was plenty in the account but the payment bounced for lack of funds | reason-codes#am04-not-enough-money
+The sort code was mistyped, can we just resend it? | reason-codes#ac01-wrong-account
+Why was a £12,000 payment to a brand new payee blocked? | fraud-declines#how-the-score-is-made-up
+Can I override the fraud decision for a customer I know is genuine? | fraud-declines#helping-a-genuine-customer
+Three customers are all sending money to the same stranger, who do I tell? | fraud-declines#when-to-pass-it-to-the-fraud-team
+How long should a normal payment take? | payment-states#normal-timings
+What is ACSP? | payment-states#what-each-state-means
+There is no pacs.008 for this payment, is something wrong? | payment-states#payments-between-two-accounts-at-this-bank
+The customer sent money to the wrong person yesterday, can we pull it back? | payment-states#can-a-finished-payment-be-changed-or-recalled
+Lots of payments have suddenly been cancelled after two minutes each | fraud-engine-outage#signs, reason-codes#tm01-fraud-check-timed-out
+How do I bring the fraud engine back up? | fraud-engine-outage#fixing-it
+Which logs should I look at when fraud checks stop responding? | fraud-engine-outage#what-to-check
+Can I give the money back while we wait for the other bank to reply? | needs-investigation#never-release-the-money-by-hand
+A payment has been stuck for an hour with no answer from the scheme | needs-investigation#how-to-resolve-it
+What can I say to a customer whose payment is delayed? | needs-investigation#what-to-tell-the-customer
+TRIAL_BALANCE break | reconciliation#trial-balance-or-balance-vs-postings
+The payee was paid but we also refunded the customer | reconciliation#payments-vs-scheme, needs-investigation#never-release-the-money-by-hand
+The held money does not add up to the unfinished payments | reconciliation#in-flight-vs-open-payments
+When does the nightly check of the books run? | reconciliation#what-reconciliation-checks
+Could not publish outbox messages, will retry | kafka-and-outbox#outbox-messages-cannot-be-published
+Can I delete a topic to get the queue moving? | kafka-and-outbox#checking-and-restarting-kafka
+What is the -dlt topic for? | kafka-and-outbox#messages-on-a-dead-letter-topic
+A shop says it cannot use the customer's approval a second time | third-party-payments#the-shop-says-that-the-consent-was-refused
+Consent is in AWAU | third-party-payments#consent-statuses
+The customer has never heard of the company that took the payment | third-party-payments#the-customer-does-not-recognise-a-third-party
+A partner keeps getting 429 | api-errors#429-too-many-requests
+Is it safe for a partner to send the same request again after a timeout? | api-errors#422-idempotency-key-already-used
+All users were logged out after the login service was restarted | api-errors#401-and-403
+The payroll file went through but two employees were not paid | bulk-files#only-part-of-the-file-was-paid
+The customer uploaded their payroll twice, were people paid double? | bulk-files#the-same-file-was-uploaded-twice
+pain.001 rejected because of the date | bulk-files#the-whole-file-was-refused

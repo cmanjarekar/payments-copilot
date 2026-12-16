@@ -1,0 +1,31 @@
+# question | section or sections that answer it
+# Written before the search settings were chosen, and never used to choose them.
+
+What happens after the fraud check passes? | payment-states#what-each-state-means
+PDNG | payment-states#what-each-state-means
+This payment has been in clearing for ten minutes, is that normal? | payment-states#normal-timings
+Both people bank with us, why did the scheme never see it? | payment-states#payments-between-two-accounts-at-this-bank
+Customer paid the right person but the wrong amount, can we cancel it? | payment-states#can-a-finished-payment-be-changed-or-recalled
+The account number does not exist | reason-codes#ac01-wrong-account
+Is TM01 the customer's fault? | reason-codes#tm01-fraud-check-timed-out
+Balance looked high enough but we got AM04 | reason-codes#am04-not-enough-money
+How many points for paying somebody new? | fraud-declines#how-the-score-is-made-up
+Am I allowed to tell the customer their score? | reason-codes#frad-declined-by-fraud-checks, fraud-declines#helping-a-genuine-customer
+The person says they never made this payment and it was blocked | fraud-declines#when-to-pass-it-to-the-fraud-team
+Are customers losing money while fraud checks are offline? | fraud-engine-outage#signs
+Will old payments go out by accident once the fraud service is restarted? | fraud-engine-outage#fixing-it
+NEEDS_INVESTIGATION | needs-investigation#why-a-payment-gets-here, needs-investigation#never-release-the-money-by-hand, needs-investigation#how-to-resolve-it, payment-states#what-each-state-means
+Customer wants to pay again because the first one is still stuck at the other bank | needs-investigation#never-release-the-money-by-hand
+Which reference do I quote to the scheme's support desk? | needs-investigation#how-to-resolve-it
+The ledger does not balance | reconciliation#trial-balance-or-balance-vs-postings
+Completed here but unknown to the scheme | reconciliation#payments-vs-scheme
+May I correct the books myself if I see what is wrong? | reconciliation#what-reconciliation-checks, reconciliation#trial-balance-or-balance-vs-postings
+Payments are accepted but nothing moves forward | kafka-and-outbox#outbox-messages-cannot-be-published
+Is it dangerous to process a failed message a second time? | kafka-and-outbox#messages-on-a-dead-letter-topic
+The message broker's disk is full | kafka-and-outbox#checking-and-restarting-kafka
+The shop changed the price after the customer had agreed | third-party-payments#the-shop-says-that-the-consent-was-refused
+What does COND mean? | third-party-payments#consent-statuses
+An app is calling us too often | api-errors#429-too-many-requests
+A customer gets 403 | api-errors#401-and-403
+Report says PART | bulk-files#only-part-of-the-file-was-paid
+Can a company schedule a file for next Friday? | bulk-files#the-whole-file-was-refused

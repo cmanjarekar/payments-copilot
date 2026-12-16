@@ -1,0 +1,43 @@
+# Start the payments platform first: the copilot joins its network to reach its API and its sign-in server.
+name: payments-copilot
+
+services:
+  copilot:
+    build: .
+    ports: ["8091:8091"]
+    environment:
+      DB_URL: jdbc:postgresql://copilot-db:5432/copilot
+      PAYMENTS_URL: http://payments-platform:8080
+      AUTH_SERVER_URL: http://auth-server:9000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./logs:/logs:ro
+      - models:/models
+    networks: [default, bank]
+    mem_limit: 1500m
+    depends_on:
+      copilot-db:
+        condition: service_healthy
+
+  copilot-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: copilot
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copilot"]
+      interval: 3s
+      retries: 20
+
+networks:
+  bank:
+    name: open-banking_default
+    external: true
+
+volumes:
+  data:
+  models:

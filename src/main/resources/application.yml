@@ -1,0 +1,75 @@
+server:
+  port: 8091
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: COPILOTSESSION   # cookies ignore ports, so each local application needs its own name
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: payments-copilot
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/copilot}
+    username: ${DB_USER:copilot}
+    password: ${DB_PASSWORD:copilot}
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 5s
+  security:
+    oauth2:
+      client:
+        registration:
+          bank:
+            client-id: support-copilot
+            client-secret: ${COPILOT_CLIENT_SECRET:demo-copilot-secret}   # local demo only
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/bank"
+            scope: openid, bank
+        provider:
+          bank:
+            # The browser and this server may reach the sign-in server at different addresses
+            authorization-uri: ${AUTH_BROWSER_URL:http://localhost:9000}/oauth2/authorize
+            token-uri: ${AUTH_SERVER_URL:http://localhost:9000}/oauth2/token
+            jwk-set-uri: ${AUTH_SERVER_URL:http://localhost:9000}/oauth2/jwks
+            user-name-attribute: sub
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:not-set}
+      base-url: https://api.anthropic.com
+      timeout: 120s
+      chat:
+        cache-options:
+          strategy: SYSTEM_AND_TOOLS    # they are the same for every question
+    embedding:
+      transformer:
+        cache:
+          directory: ${MODEL_CACHE:${user.home}/.cache/payments-copilot}
+    vectorstore:
+      pgvector:
+        dimensions: 384
+        initialize-schema: false        # Flyway owns the schema
+    tools:
+      limits:
+        max-total-tool-calls: 10
+        on-limit-exceeded: return-error-response
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+copilot:
+  model: claude-opus-5-5
+  effort: medium
+  max-tokens: 8000
+  payments-url: ${PAYMENTS_URL:http://localhost:8080}
+  logs-dir: ${LOGS_DIR:logs}
+  questions-per-hour: 30               # for each person, to keep costs under control
